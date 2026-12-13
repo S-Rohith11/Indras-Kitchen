@@ -1,0 +1,10 @@
+# Sensitive legal, financial, and identity documents — NEVER commit or deploy publicly
+Confidential/
+*.pdf
+FSSAI.pdf
+Swiggy contract.pdf
+Zomato Contract.pdf
+Junk/
+.env
+.DS_Store
+Thumbs.db

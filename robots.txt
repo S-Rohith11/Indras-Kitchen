@@ -1,0 +1,5 @@
+User-agent: *
+Disallow: /*.pdf$
+Disallow: /Junk/
+Disallow: /tests/
+Disallow: /server.js

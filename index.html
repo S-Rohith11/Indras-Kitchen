@@ -1,0 +1,491 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'" />
+  <title>Indra's Kitchen — Suryapet Cloud Kitchen | Biryanis, Bagara, Meals & Tiffins</title>
+  <meta name="description" content="Indra's Kitchen in Suryapet (508213) — Homestyle Telangana Dum Biryani, Chicken Fry Biryani, Bagara Rice, Rice Meals, Idly & Dosa. Open 12:30 PM–3:00 PM & 7:00 PM–9:30 PM. Order via Swiggy, Zomato, or WhatsApp." />
+  <link rel="icon" type="image/png" href="assets/images/logo.png" />
+  <link rel="apple-touch-icon" href="assets/images/logo.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Anton&family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,700;1,9..40,400&family=Syne:wght@700;800&display=swap" rel="stylesheet" referrerpolicy="no-referrer" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- Floating Royal Indigo & Gold Pill Navbar -->
+  <header class="site-header" id="siteHeader">
+    <nav class="nav-pill" aria-label="Primary Navigation">
+      <a href="#hero" class="nav-brand" aria-label="Indra's Kitchen Home">
+        <img src="assets/images/logo.png" alt="Indra's Kitchen Logo" class="nav-logo" />
+        <span class="nav-brand-text">
+          <strong>INDRA'S KITCHEN</strong>
+          <small>SURYAPET · 508213</small>
+        </span>
+      </a>
+
+      <ul class="nav-links" id="navLinks">
+        <li><a href="#hero" class="nav-link active" data-nav="hero">HOME</a></li>
+        <li><a href="#combos" class="nav-link" data-nav="combos">THE KITCHEN</a></li>
+        <li><a href="#menu-book" class="nav-link" data-nav="menu-book">MENU BOOK</a></li>
+        <li><a href="#build-order" class="nav-link" data-nav="build-order">YOUR PARCEL</a></li>
+      </ul>
+
+      <div class="nav-actions">
+        <button type="button" class="nav-burger" id="navBurger" aria-label="Toggle Menu" aria-expanded="false">
+          <span></span><span></span><span></span>
+        </button>
+      </div>
+    </nav>
+    <!-- Mobile Drawer -->
+    <div class="mobile-drawer" id="mobileDrawer" hidden>
+      <a href="#hero" class="mobile-link">Home · Rotating Table</a>
+      <a href="#combos" class="mobile-link">The Kitchen &amp; Combos</a>
+      <a href="#menu-book" class="mobile-link">Open Menu Book</a>
+      <a href="#build-order" class="mobile-link">Set Your Own Order</a>
+    </div>
+  </header>
+
+  <!-- Global Non-Suryapet Error Toast / Banner -->
+  <div class="region-toast" id="regionToast" role="alert" aria-live="assertive" hidden>
+    <div class="region-toast-inner">
+      <div class="region-toast-icon" aria-hidden="true">!</div>
+      <div class="region-toast-copy">
+        <strong id="regionToastTitle">Delivery Unavailable Outside Suryapet</strong>
+        <p id="regionToastMsg">Sorry! Indra's Kitchen delivers exclusively in Suryapet (508213).</p>
+      </div>
+      <button type="button" class="region-toast-reset" id="toastResetSuryapet">Switch to Suryapet</button>
+      <button type="button" class="region-toast-close" id="toastCloseBtn" aria-label="Dismiss error">×</button>
+    </div>
+  </div>
+
+  <main>
+    <!-- SECTION 1: HERO ROTATING TABLE -->
+    <section class="hero" id="hero">
+      <div class="hero-inner">
+        <div class="hero-copy">
+          <div class="hero-eyebrow">
+            <span class="eyebrow-line" aria-hidden="true"></span>
+            <span>INDRA'S KITCHEN · CLOUD KITCHEN SURYAPET · TELANGANA 508213</span>
+          </div>
+
+          <div class="hero-meta">
+            <span class="hero-counter" id="heroCounter">01 / 09</span>
+            <span class="hero-meta-line" aria-hidden="true"></span>
+            <span class="hero-cat" id="heroCategory">WEEKEND BIRYANI · FRI–SUN</span>
+          </div>
+
+          <h1 class="hero-title" id="heroTitle">
+            <span class="title-line-top">CHICKEN DUM</span>
+            <span class="title-line-accent">BIRYANI</span>
+          </h1>
+
+          <p class="hero-desc" id="heroDesc">
+            Slow-cooked Telangana dum chicken biryani layered with saffron basmati, mint &amp; caramelized onions.
+          </p>
+
+          <div class="hero-price-row">
+            <span class="veg-mark non-veg" id="heroVegMark" title="Non-Veg"><span class="veg-dot"></span></span>
+            <span class="hero-price" id="heroPrice">₹199</span>
+            <button type="button" class="hero-view-btn" id="heroViewBtn">VIEW THE DISH →</button>
+            <button type="button" class="hero-add-btn" id="heroAddBtn">+ ADD TO PARCEL</button>
+          </div>
+
+          <!-- Direct Platform Quick Redirects for Active Hero Dish -->
+          <div class="hero-direct-order">
+            <span class="direct-label">ORDER DIRECTLY:</span>
+            <button type="button" class="platform-chip swiggy" data-hero-platform="swiggy">
+              <span class="brand-icon-badge"><svg class="brand-svg" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2C7.86 2 4.5 5.29 4.5 9.35c0 4.89 6.08 11.43 6.76 12.15a1 1 0 0 0 1.48 0c.68-.72 6.76-7.26 6.76-12.15C19.5 5.29 16.14 2 12 2Zm0 4.2c1.82 0 3.3 1.38 3.3 3.08 0 .3-.24.54-.54.54H9.24a.54.54 0 0 1-.54-.54C8.7 7.58 10.18 6.2 12 6.2Zm-3.15 4.8h6.3c.26 0 .45.25.37.5-.41 1.34-1.78 2.3-3.52 2.3s-3.11-.96-3.52-2.3a.38.38 0 0 1 .37-.5Z"/></svg></span>
+              Swiggy
+            </button>
+            <button type="button" class="platform-chip zomato" data-hero-platform="zomato">
+              <span class="brand-icon-badge"><svg class="brand-svg" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M7.5 3a1 1 0 0 0-1 1v5.2a2.5 2.5 0 0 0 1.7 2.37V20a1 1 0 1 0 2 0v-8.43A2.5 2.5 0 0 0 11.9 9.2V4a1 1 0 1 0-2 0v3.5h-.7V4a1 1 0 1 0-2 0v3.5h-.7V4a1 1 0 0 0-1-1Zm9.2 0c-1.88 0-3.2 1.85-3.2 4.3 0 1.92.85 3.45 2.2 3.98V20a1 1 0 1 0 2 0v-8.72c1.35-.53 2.2-2.06 2.2-3.98C19.9 4.85 18.58 3 16.7 3Z"/></svg></span>
+              Zomato
+            </button>
+            <button type="button" class="platform-chip whatsapp" data-hero-platform="whatsapp">
+              <span class="brand-icon-badge"><svg class="brand-svg" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12.04 2a9.9 9.9 0 0 0-8.57 14.87L2 22l5.28-1.38A9.92 9.92 0 1 0 12.04 2Zm5.78 14.07c-.24.68-1.4 1.3-1.94 1.38-.5.07-1.13.1-1.83-.12-.42-.13-.96-.31-1.66-.61-2.92-1.26-4.82-4.2-4.96-4.4-.14-.2-1.18-1.57-1.18-3 0-1.42.75-2.12 1.01-2.41.27-.29.58-.36.78-.36h.56c.18 0 .42-.07.66.5.24.58.83 2.02.9 2.16.07.15.12.32.02.52-.1.2-.15.32-.29.49-.15.17-.3.38-.43.51-.15.15-.3.31-.13.6.17.29.75 1.24 1.62 2.01 1.11.99 2.05 1.3 2.34 1.44.29.15.46.12.63-.07.17-.2.73-.85.92-1.14.2-.29.39-.24.66-.15.27.1 1.71.81 2 .95.29.15.49.22.56.34.07.12.07.7-.17 1.38Z"/></svg></span>
+              WhatsApp
+            </button>
+          </div>
+
+          <div class="hero-controls">
+            <button type="button" class="circle-arrow" id="heroPrev" aria-label="Previous dish">←</button>
+            <div class="hero-dashes" id="heroDashes" aria-label="Dish indicators"></div>
+            <button type="button" class="circle-arrow" id="heroNext" aria-label="Next dish">→</button>
+          </div>
+
+          <p class="hero-hint">
+            <span class="hint-ring" aria-hidden="true"></span>
+            DRAG THE TABLE · TAP ANY DISH TO INSPECT &amp; ORDER
+          </p>
+        </div>
+
+        <!-- Rotating Golden Marble Table Stage -->
+        <div class="hero-stage">
+          <div class="table-viewport" id="tableViewport">
+            <div class="table-turntable" id="tableTurntable" role="region" aria-label="Rotating signature dishes table">
+              <div class="table-linen"></div>
+              <svg class="table-ring-svg" viewBox="0 0 600 600" aria-hidden="true">
+                <defs>
+                  <path id="tableTextPath" d="M 300,300 m -175,0 a 175,175 0 1,1 350,0 a 175,175 0 1,1 -350,0" />
+                </defs>
+                <circle cx="300" cy="300" r="195" fill="none" stroke="rgba(164,114,28,0.34)" stroke-width="1.2" />
+                <circle cx="300" cy="300" r="172" fill="none" stroke="rgba(164,114,28,0.34)" stroke-width="1.2" />
+                <text class="table-ring-text">
+                  <textPath href="#tableTextPath" startOffset="0%">
+                    SURYAPET · INDRA'S KITCHEN · HOMESTYLE BIRYANI · BAGARA · MEALS · TIFFINS ·
+                  </textPath>
+                </text>
+              </svg>
+              <div class="table-dishes-layer" id="tableDishesLayer"></div>
+            </div>
+          </div>
+
+          <div class="open-status-pill" id="openStatusPill">
+            <span class="status-dot" aria-hidden="true"></span>
+            <span id="openStatusText">OPEN DAILY · 12:30–3 PM · 7–9:30 PM</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Bottom Marquee -->
+      <div class="ticker-bar" aria-hidden="true">
+        <div class="ticker-track" id="tickerTrack"></div>
+      </div>
+    </section>
+
+    <!-- SECTION 2: THE KITCHEN & COMBOS -->
+    <section class="kitchen-section" id="combos">
+      <div class="kitchen-hero">
+        <img src="assets/images/brass-feast.png" alt="Indra's Kitchen South Indian Brass Platter Feast" class="kitchen-bg-img" />
+        <div class="kitchen-scrim"></div>
+        <div class="kitchen-hero-content">
+          <div class="hero-eyebrow">
+            <span class="eyebrow-line" aria-hidden="true"></span>
+            <span>THE KITCHEN · SRINIVASA COLONY, SURYAPET</span>
+          </div>
+          <h2 class="kitchen-title">
+            HOMESTYLE FIRE,<br />
+            <span class="accent-yellow">SURYAPET</span> SOUL
+          </h2>
+          <p class="kitchen-desc">
+            No clutter, no shortcuts. Whole-spice Bagara, slow-sealed weekend Dum Biryani, comforting Potato &amp; Dal rice meals, and crisp hot tiffins — served fresh for Lunch (12:30 PM – 3:00 PM) &amp; Dinner (7:00 PM – 9:30 PM).
+          </p>
+          <div class="kitchen-actions">
+            <a href="#menu-book" class="kitchen-pill-btn">OPEN MENU BOOK →</a>
+            <button type="button" class="kitchen-ghost-btn" id="kitchenPrintedBtn">VIEW PRINTED MENU</button>
+          </div>
+          <p class="kitchen-footnote">01 · FSSAI REGISTERED (23626031004488) · SURYAPET · LUNCH &amp; DINNER ONLY</p>
+        </div>
+      </div>
+
+      <!-- Overlapping Combo Cards -->
+      <div class="combos-wrap">
+        <div class="combos-grid" id="combosGrid"></div>
+      </div>
+    </section>
+
+    <!-- SECTION 3: THE MENU — OPEN THE BOOK -->
+    <section class="menu-book-section" id="menu-book">
+      <div class="section-shell">
+        <div class="book-header">
+          <div class="book-kicker">
+            <span class="kicker-dash" aria-hidden="true"></span>
+            <span>THE MENU</span>
+            <span class="kicker-dash" aria-hidden="true"></span>
+          </div>
+          <h2 class="section-title crimson">OPEN THE <span class="gold-dark">BOOK</span></h2>
+          <p class="book-sub">Tap a chapter below to flip the pages of Indra's Kitchen</p>
+        </div>
+
+        <div class="book-stage" id="bookStage">
+          <div class="book-wrapper" id="bookWrapper">
+            <div class="book-shadow" aria-hidden="true"></div>
+            <div class="book-3d" id="book3d">
+              <!-- Generated dynamically in app.js -->
+            </div>
+          </div>
+
+          <div class="book-controls">
+            <button type="button" class="book-arrow-btn" id="bookPrevBtn" aria-label="Previous spread">←</button>
+            <div class="book-chips" id="bookChips" role="tablist" aria-label="Menu book chapters"></div>
+            <button type="button" class="book-arrow-btn" id="bookNextBtn" aria-label="Next spread">→</button>
+          </div>
+
+          <div class="book-printed-cta">
+            <button type="button" class="book-printed-btn" id="bookPrintedBtn">
+              View Everyday Printed Menu Card ↗
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 4: SET YOUR OWN ORDER (At the end of the page above footer) -->
+    <section class="table-builder-section" id="build-order">
+      <div class="section-shell">
+        <div class="builder-header">
+          <div>
+            <span class="section-kicker">INSTANT ORDER BUILDER</span>
+            <h2 class="section-title crimson">SET YOUR OWN <span class="gold-dark">ORDER</span></h2>
+          </div>
+          <p class="builder-sub">
+            Tap <strong>+</strong> to place dishes or discounted combos into your parcel, verify your Suryapet address, then order via <strong>Swiggy</strong>, <strong>Zomato</strong>, or <strong>WhatsApp</strong>.
+          </p>
+        </div>
+
+        <div class="builder-grid">
+          <!-- Left: Interactive Round Platter -->
+          <div class="platter-column">
+            <div class="platter-frame" id="platterFrame">
+              <div class="platter-rim">
+                <div class="platter-linen">
+                  <div class="platter-empty" id="platterEmpty">
+                    <span class="platter-empty-badge">EMPTY PARCEL</span>
+                    <p>Tap <strong>+</strong> on any dish or combo to add it to your parcel</p>
+                  </div>
+                  <div class="platter-items" id="platterItems"></div>
+                </div>
+              </div>
+            </div>
+            <div class="platter-caption">
+              <span>9 Authentic Dishes · Freshly Packed in Suryapet</span>
+              <button type="button" class="text-link-btn" id="openPrintedMenuBtn">View Everyday Menu Card ↗</button>
+            </div>
+          </div>
+
+          <!-- Center: Filter Tabs + 9 Menu Items -->
+          <div class="menu-list-column">
+            <div class="category-tabs" id="categoryTabs" role="tablist" aria-label="Menu categories"></div>
+            <div class="dish-list" id="dishList"></div>
+          </div>
+
+          <!-- Right: Sticky Order Ticket + Structured Suryapet Address Check + Platform Redirects -->
+          <aside class="ticket-column" aria-label="Your Order Ticket">
+            <div class="ticket-card" id="ticketCard">
+              <div class="ticket-head">
+                <div>
+                  <span class="ticket-count" id="ticketItemCount">0 ITEMS</span>
+                  <h3>YOUR ORDER</h3>
+                </div>
+                <button type="button" class="ticket-clear" id="ticketClearBtn">CLEAR ORDER</button>
+              </div>
+
+              <div class="ticket-body">
+                <div class="ticket-lines" id="ticketLines">
+                  <p class="ticket-empty-msg">No dishes added yet. Add Chicken Dum Biryani, Bagara, Rice Meals, Idly, Dosa, or a discounted Combo to build your order.</p>
+                </div>
+
+                <!-- Structured Suryapet Delivery Address Form -->
+                <div class="ticket-region-box" id="ticketRegionBox">
+                  <div class="region-box-head">
+                    <span class="region-box-title">DELIVERY ADDRESS (SURYAPET ONLY)</span>
+                    <button type="button" class="gps-mini-btn" id="ticketGpsBtn" title="Check my GPS location">
+                      📍 Detect GPS
+                    </button>
+                  </div>
+
+                  <div class="address-grid">
+                    <input
+                      type="text"
+                      id="addrLine"
+                      class="region-input addr-span-2"
+                      maxlength="80"
+                      autocomplete="street-address"
+                      placeholder="Address Line (House / Flat No., Street / Colony)"
+                      aria-label="Address Line"
+                    />
+                    <input
+                      type="text"
+                      id="addrLandmark"
+                      class="region-input addr-span-2"
+                      maxlength="60"
+                      autocomplete="off"
+                      placeholder="Landmark (e.g. Near D-Mart, Bus Stand)"
+                      aria-label="Landmark"
+                    />
+                    <input
+                      type="text"
+                      id="addrCity"
+                      class="region-input"
+                      maxlength="40"
+                      autocomplete="address-level2"
+                      placeholder="City (e.g. Suryapet)"
+                      aria-label="City"
+                    />
+                    <input
+                      type="text"
+                      id="addrDistrict"
+                      class="region-input"
+                      maxlength="40"
+                      autocomplete="off"
+                      placeholder="District (e.g. Suryapet)"
+                      aria-label="District"
+                    />
+                    <input
+                      type="text"
+                      id="addrState"
+                      class="region-input"
+                      maxlength="40"
+                      autocomplete="address-level1"
+                      placeholder="State (e.g. Telangana)"
+                      aria-label="State"
+                    />
+                    <div class="pin-check-wrap">
+                      <input
+                        type="text"
+                        id="addrPincode"
+                        class="region-input"
+                        maxlength="6"
+                        inputmode="numeric"
+                        autocomplete="postal-code"
+                        placeholder="Pin Code (508213)"
+                        aria-label="Pin Code"
+                      />
+                      <button type="button" class="region-verify-btn" id="ticketVerifyBtn">Check</button>
+                    </div>
+                  </div>
+
+                  <div class="region-status-banner is-pending" id="ticketRegionBanner" role="status">
+                    <strong id="ticketRegionStatusTitle">Verify Delivery Address</strong>
+                    <span id="ticketRegionStatusMsg">Enter your Suryapet address &amp; click Check to unlock Swiggy, Zomato &amp; WhatsApp.</span>
+                  </div>
+                </div>
+
+                <div class="ticket-savings-row" id="ticketSavingsRow" hidden>
+                  <span>COMBO DISCOUNT APPLIED</span>
+                  <strong id="ticketSavingsAmount">-₹0</strong>
+                </div>
+
+                <div class="ticket-total-row">
+                  <span>TOTAL</span>
+                  <strong class="ticket-total-amount" id="ticketTotal">₹0</strong>
+                </div>
+
+                <p class="ticket-redirect-hint" id="ticketRedirectHint">
+                  Click <strong>Check</strong> above after entering your Suryapet address to show Swiggy, Zomato &amp; WhatsApp order buttons.
+                </p>
+
+                <!-- Redirect Action Buttons (shown after Check succeeds) -->
+                <div class="redirect-stack" id="ticketRedirectStack" hidden>
+                  <button type="button" class="redirect-btn swiggy" data-redirect="swiggy">
+                    <span class="redirect-brand-wrap">
+                      <svg class="brand-svg" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2C7.86 2 4.5 5.29 4.5 9.35c0 4.89 6.08 11.43 6.76 12.15a1 1 0 0 0 1.48 0c.68-.72 6.76-7.26 6.76-12.15C19.5 5.29 16.14 2 12 2Zm0 4.2c1.82 0 3.3 1.38 3.3 3.08 0 .3-.24.54-.54.54H9.24a.54.54 0 0 1-.54-.54C8.7 7.58 10.18 6.2 12 6.2Zm-3.15 4.8h6.3c.26 0 .45.25.37.5-.41 1.34-1.78 2.3-3.52 2.3s-3.11-.96-3.52-2.3a.38.38 0 0 1 .37-.5Z"/></svg>
+                      <span class="redirect-brand">SWIGGY</span>
+                    </span>
+                    <span class="redirect-sub">Order on Swiggy →</span>
+                  </button>
+                  <button type="button" class="redirect-btn zomato" data-redirect="zomato">
+                    <span class="redirect-brand-wrap">
+                      <svg class="brand-svg" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M7.5 3a1 1 0 0 0-1 1v5.2a2.5 2.5 0 0 0 1.7 2.37V20a1 1 0 1 0 2 0v-8.43A2.5 2.5 0 0 0 11.9 9.2V4a1 1 0 1 0-2 0v3.5h-.7V4a1 1 0 1 0-2 0v3.5h-.7V4a1 1 0 0 0-1-1Zm9.2 0c-1.88 0-3.2 1.85-3.2 4.3 0 1.92.85 3.45 2.2 3.98V20a1 1 0 1 0 2 0v-8.72c1.35-.53 2.2-2.06 2.2-3.98C19.9 4.85 18.58 3 16.7 3Z"/></svg>
+                      <span class="redirect-brand">ZOMATO</span>
+                    </span>
+                    <span class="redirect-sub">Order on Zomato (ID 23033784) →</span>
+                  </button>
+                  <button type="button" class="redirect-btn whatsapp" data-redirect="whatsapp">
+                    <span class="redirect-brand-wrap">
+                      <svg class="brand-svg" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12.04 2a9.9 9.9 0 0 0-8.57 14.87L2 22l5.28-1.38A9.92 9.92 0 1 0 12.04 2Zm5.78 14.07c-.24.68-1.4 1.3-1.94 1.38-.5.07-1.13.1-1.83-.12-.42-.13-.96-.31-1.66-.61-2.92-1.26-4.82-4.2-4.96-4.4-.14-.2-1.18-1.57-1.18-3 0-1.42.75-2.12 1.01-2.41.27-.29.58-.36.78-.36h.56c.18 0 .42-.07.66.5.24.58.83 2.02.9 2.16.07.15.12.32.02.52-.1.2-.15.32-.29.49-.15.17-.3.38-.43.51-.15.15-.3.31-.13.6.17.29.75 1.24 1.62 2.01 1.11.99 2.05 1.3 2.34 1.44.29.15.46.12.63-.07.17-.2.73-.85.92-1.14.2-.29.39-.24.66-.15.27.1 1.71.81 2 .95.29.15.49.22.56.34.07.12.07.7-.17 1.38Z"/></svg>
+                      <span class="redirect-brand">WHATSAPP</span>
+                    </span>
+                    <span class="redirect-sub">Send Order to +91 81214 47973 →</span>
+                  </button>
+                </div>
+              </div>
+              <div class="ticket-serrated" aria-hidden="true"></div>
+            </div>
+          </aside>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="section-shell footer-inner">
+      <div class="footer-brand">
+        <img src="assets/images/logo.png" alt="Indra's Kitchen" class="footer-logo" />
+        <div class="footer-info-lines">
+          <strong>INDRA'S KITCHEN · SURYAPET</strong>
+          <p>Available: 12:30 PM – 3:00 PM &amp; 7:00 PM – 9:30PM</p>
+          <p>FSSAI: 23626031004488</p>
+          <p>Road No: 4, Behind D-Mart, Srinivasa Colony, Suryapet, Telangana – 508213</p>
+          <p>Phone/WhatsApp: +91 81214 47973</p>
+          <p>indraskitchen.srpt@gmail.com</p>
+        </div>
+      </div>
+      <div class="footer-links">
+        <button type="button" class="footer-platform swiggy" data-redirect="swiggy">
+          <svg class="brand-svg" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2C7.86 2 4.5 5.29 4.5 9.35c0 4.89 6.08 11.43 6.76 12.15a1 1 0 0 0 1.48 0c.68-.72 6.76-7.26 6.76-12.15C19.5 5.29 16.14 2 12 2Zm0 4.2c1.82 0 3.3 1.38 3.3 3.08 0 .3-.24.54-.54.54H9.24a.54.54 0 0 1-.54-.54C8.7 7.58 10.18 6.2 12 6.2Zm-3.15 4.8h6.3c.26 0 .45.25.37.5-.41 1.34-1.78 2.3-3.52 2.3s-3.11-.96-3.52-2.3a.38.38 0 0 1 .37-.5Z"/></svg>
+          Swiggy
+        </button>
+        <button type="button" class="footer-platform zomato" data-redirect="zomato">
+          <svg class="brand-svg" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M7.5 3a1 1 0 0 0-1 1v5.2a2.5 2.5 0 0 0 1.7 2.37V20a1 1 0 1 0 2 0v-8.43A2.5 2.5 0 0 0 11.9 9.2V4a1 1 0 1 0-2 0v3.5h-.7V4a1 1 0 1 0-2 0v3.5h-.7V4a1 1 0 0 0-1-1Zm9.2 0c-1.88 0-3.2 1.85-3.2 4.3 0 1.92.85 3.45 2.2 3.98V20a1 1 0 1 0 2 0v-8.72c1.35-.53 2.2-2.06 2.2-3.98C19.9 4.85 18.58 3 16.7 3Z"/></svg>
+          Zomato
+        </button>
+        <button type="button" class="footer-platform whatsapp" data-redirect="whatsapp">
+          <svg class="brand-svg" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12.04 2a9.9 9.9 0 0 0-8.57 14.87L2 22l5.28-1.38A9.92 9.92 0 1 0 12.04 2Zm5.78 14.07c-.24.68-1.4 1.3-1.94 1.38-.5.07-1.13.1-1.83-.12-.42-.13-.96-.31-1.66-.61-2.92-1.26-4.82-4.2-4.96-4.4-.14-.2-1.18-1.57-1.18-3 0-1.42.75-2.12 1.01-2.41.27-.29.58-.36.78-.36h.56c.18 0 .42-.07.66.5.24.58.83 2.02.9 2.16.07.15.12.32.02.52-.1.2-.15.32-.29.49-.15.17-.3.38-.43.51-.15.15-.3.31-.13.6.17.29.75 1.24 1.62 2.01 1.11.99 2.05 1.3 2.34 1.44.29.15.46.12.63-.07.17-.2.73-.85.92-1.14.2-.29.39-.24.66-.15.27.1 1.71.81 2 .95.29.15.49.22.56.34.07.12.07.7-.17 1.38Z"/></svg>
+          WhatsApp
+        </button>
+        <a href="https://www.instagram.com/indrascloudkitchen/" target="_blank" rel="noopener noreferrer" class="footer-platform instagram">
+          <svg class="brand-svg" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M7.8 2h8.4A5.8 5.8 0 0 1 22 7.8v8.4a5.8 5.8 0 0 1-5.8 5.8H7.8A5.8 5.8 0 0 1 2 16.2V7.8A5.8 5.8 0 0 1 7.8 2Zm-.2 2A3.6 3.6 0 0 0 4 7.6v8.8C4 18.39 5.61 20 7.6 20h8.8a3.6 3.6 0 0 0 3.6-3.6V7.6C20 5.61 18.39 4 16.4 4H7.6Zm9.65 1.5a1.25 1.25 0 1 1 0 2.5 1.25 1.25 0 0 1 0-2.5ZM12 7a5 5 0 1 1 0 10 5 5 0 0 1 0-10Zm0 2a3 3 0 1 0 0 6 3 3 0 0 0 0-6Z"/></svg>
+          Instagram
+        </a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Dish Detail Modal (with flying ingredient chips!) -->
+  <div class="modal-backdrop" id="dishModal" role="dialog" aria-modal="true" aria-labelledby="modalDishTitle" hidden>
+    <div class="dish-modal-card">
+      <button type="button" class="modal-close" id="dishModalClose" aria-label="Close dish details">×</button>
+      <div class="dish-modal-visual">
+        <div class="flying-ingredients" id="modalIngredients"></div>
+        <div class="modal-plate-wrap">
+          <img src="" alt="" id="modalDishImg" class="modal-plate-img" />
+        </div>
+      </div>
+      <div class="dish-modal-body">
+        <span class="modal-cat" id="modalDishCat"></span>
+        <div class="modal-title-row">
+          <span class="veg-mark" id="modalVegMark"><span class="veg-dot"></span></span>
+          <h3 id="modalDishTitle"></h3>
+        </div>
+        <p class="modal-desc" id="modalDishDesc"></p>
+        <div class="modal-price-bar">
+          <strong id="modalDishPrice"></strong>
+          <button type="button" class="modal-add-btn" id="modalAddBtn">+ Add to Your Parcel</button>
+        </div>
+        <div class="modal-redirects">
+          <span class="modal-redir-label">Direct order in Suryapet:</span>
+          <div class="modal-redir-btns">
+            <button type="button" class="platform-chip swiggy" id="modalSwiggy">
+              <span class="brand-icon-badge"><svg class="brand-svg" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2C7.86 2 4.5 5.29 4.5 9.35c0 4.89 6.08 11.43 6.76 12.15a1 1 0 0 0 1.48 0c.68-.72 6.76-7.26 6.76-12.15C19.5 5.29 16.14 2 12 2Zm0 4.2c1.82 0 3.3 1.38 3.3 3.08 0 .3-.24.54-.54.54H9.24a.54.54 0 0 1-.54-.54C8.7 7.58 10.18 6.2 12 6.2Zm-3.15 4.8h6.3c.26 0 .45.25.37.5-.41 1.34-1.78 2.3-3.52 2.3s-3.11-.96-3.52-2.3a.38.38 0 0 1 .37-.5Z"/></svg></span>
+              Swiggy →
+            </button>
+            <button type="button" class="platform-chip zomato" id="modalZomato">
+              <span class="brand-icon-badge"><svg class="brand-svg" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M7.5 3a1 1 0 0 0-1 1v5.2a2.5 2.5 0 0 0 1.7 2.37V20a1 1 0 1 0 2 0v-8.43A2.5 2.5 0 0 0 11.9 9.2V4a1 1 0 1 0-2 0v3.5h-.7V4a1 1 0 1 0-2 0v3.5h-.7V4a1 1 0 0 0-1-1Zm9.2 0c-1.88 0-3.2 1.85-3.2 4.3 0 1.92.85 3.45 2.2 3.98V20a1 1 0 1 0 2 0v-8.72c1.35-.53 2.2-2.06 2.2-3.98C19.9 4.85 18.58 3 16.7 3Z"/></svg></span>
+              Zomato →
+            </button>
+            <button type="button" class="platform-chip whatsapp" id="modalWhatsapp">
+              <span class="brand-icon-badge"><svg class="brand-svg" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12.04 2a9.9 9.9 0 0 0-8.57 14.87L2 22l5.28-1.38A9.92 9.92 0 1 0 12.04 2Zm5.78 14.07c-.24.68-1.4 1.3-1.94 1.38-.5.07-1.13.1-1.83-.12-.42-.13-.96-.31-1.66-.61-2.92-1.26-4.82-4.2-4.96-4.4-.14-.2-1.18-1.57-1.18-3 0-1.42.75-2.12 1.01-2.41.27-.29.58-.36.78-.36h.56c.18 0 .42-.07.66.5.24.58.83 2.02.9 2.16.07.15.12.32.02.52-.1.2-.15.32-.29.49-.15.17-.3.38-.43.51-.15.15-.3.31-.13.6.17.29.75 1.24 1.62 2.01 1.11.99 2.05 1.3 2.34 1.44.29.15.46.12.63-.07.17-.2.73-.85.92-1.14.2-.29.39-.24.66-.15.27.1 1.71.81 2 .95.29.15.49.22.56.34.07.12.07.7-.17 1.38Z"/></svg></span>
+              WhatsApp →
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Printed Menu Lightbox Modal -->
+  <div class="modal-backdrop" id="printedModal" role="dialog" aria-modal="true" aria-label="Indra's Kitchen Everyday Menu Image" hidden>
+    <div class="printed-modal-card">
+      <button type="button" class="modal-close" id="printedModalClose" aria-label="Close printed menu">×</button>
+      <img src="assets/images/everyday-menu.png" alt="Indra's Kitchen Everyday Menu Full View" />
+    </div>
+  </div>
+
+  <script src="data.js"></script>
+  <script src="region.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
