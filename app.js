@@ -1,6 +1,11 @@
 (function () {
   'use strict';
 
+  // CSP-safe Vercel Web Analytics queue initializer
+  window.va = window.va || function () {
+    (window.vaq = window.vaq || []).push(arguments);
+  };
+
   const DATA = window.IK_DATA;
   const REGION = window.IK_REGION;
   if (!DATA || !REGION) return;
