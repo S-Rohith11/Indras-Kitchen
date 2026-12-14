@@ -1,0 +1,27 @@
+{
+  "name": "primary",
+  "version": "1.0.0",
+  "description": "Cloud Kitchen Website",
+  "main": "app.js",
+  "directories": {
+    "test": "tests"
+  },
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1",
+    "start": "node server.js"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/S-Rohith11/Indras-Kitchen.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "bugs": {
+    "url": "https://github.com/S-Rohith11/Indras-Kitchen/issues"
+  },
+  "homepage": "https://github.com/S-Rohith11/Indras-Kitchen#readme",
+  "dependencies": {
+    "@vercel/analytics": "^2.0.1"
+  }
+}
