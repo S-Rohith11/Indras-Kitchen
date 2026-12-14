@@ -348,8 +348,9 @@
   function createMandalaRingEl() {
     return el('img', {
       className: 'dish-mandala-ring',
-      src: 'assets/images/brass-mandala.png',
+      src: 'assets/images/brass-mandala.webp',
       alt: '',
+      decoding: 'async',
       'aria-hidden': 'true'
     });
   }
@@ -387,7 +388,8 @@
       const img = document.createElement('img');
       img.src = dish.image;
       img.alt = dish.name;
-      img.loading = idx < 4 ? 'eager' : 'lazy';
+      img.decoding = 'async';
+      img.loading = 'eager';
 
       plate.appendChild(img);
       upright.appendChild(plate);
@@ -581,7 +583,7 @@
       const thumbCircle = el(
         'div',
         { className: 'dish-thumb-circle', title: `Inspect ${dish.name}` },
-        el('img', { src: dish.image, alt: dish.name, loading: 'lazy' })
+        el('img', { src: dish.image, alt: dish.name, loading: 'lazy', decoding: 'async' })
       );
       const nameEl = el('h3', { className: 'dish-row-name', text: dish.name });
       const addBtn = el('button', { type: 'button', className: 'qty-circle-btn', 'aria-label': `Add ${dish.name}`, text: '+' });
@@ -633,7 +635,7 @@
       const plateBtn = el(
         'button',
         { type: 'button', className: 'platter-plate', title: `${item.name} (Click to inspect)` },
-        el('div', { className: 'platter-plate-img-wrap' }, el('img', { src: item.image, alt: item.name })),
+        el('div', { className: 'platter-plate-img-wrap' }, el('img', { src: item.image, alt: item.name, loading: 'lazy', decoding: 'async' })),
         item.qty > 1 ? el('span', { className: 'platter-qty-badge', text: `×${item.qty}` }) : null
       );
       plateBtn.style.left = `${pos.x}%`;
@@ -703,7 +705,7 @@
         el(
           'div',
           { className: 'combo-media' },
-          el('img', { src: combo.image, alt: combo.title, loading: 'lazy' }),
+          el('img', { src: combo.image, alt: combo.title, loading: 'lazy', decoding: 'async' }),
           el('span', { className: 'combo-tag', text: combo.tag }),
           el('span', { className: 'combo-badge', text: combo.badge })
         ),
@@ -745,7 +747,7 @@
       const coverFace = el(
         'div',
         { className: 'book-cover-face' },
-        el('img', { src: 'assets/images/logo.png', alt: "Indra's Kitchen Emblem", className: 'book-cover-logo' }),
+        el('img', { src: 'assets/images/logo.webp', alt: "Indra's Kitchen Emblem", className: 'book-cover-logo', loading: 'lazy', decoding: 'async' }),
         el(
           'div',
           {},
@@ -793,7 +795,7 @@
         el(
           'div',
           {},
-          el('div', { className: 'book-photo-box' }, el('img', { src: spread.photo, alt: spread.title })),
+          el('div', { className: 'book-photo-box' }, el('img', { src: spread.photo, alt: spread.title, loading: 'lazy', decoding: 'async' })),
           el('span', { className: 'book-left-chapter', text: spread.chapter }),
           el('h3', { className: 'book-left-title', text: spread.title }),
           el('p', { className: 'book-left-desc', text: spread.subtitle })
@@ -1008,8 +1010,55 @@
   }
 
   /* =========================================================
+     1s PRELOADER (Appears on every load & reload)
+     ========================================================= */
+  function initPreloader() {
+    const preloader = document.getElementById('sitePreloader');
+    if (!preloader) {
+      document.body.classList.remove('is-preloading');
+      return;
+    }
+
+    let dismissed = false;
+    let minElapsed = false;
+    let pageLoaded = document.readyState === 'complete';
+
+    const finishPreloader = () => {
+      if (dismissed) return;
+      dismissed = true;
+      preloader.classList.add('is-done');
+      document.body.classList.remove('is-preloading');
+      window.setTimeout(() => {
+        preloader.hidden = true;
+      }, 340);
+    };
+
+    const tryDismiss = () => {
+      if (minElapsed && pageLoaded) {
+        finishPreloader();
+      }
+    };
+
+    window.setTimeout(() => {
+      minElapsed = true;
+      tryDismiss();
+    }, 1000);
+
+    if (!pageLoaded) {
+      window.addEventListener('load', () => {
+        pageLoaded = true;
+        tryDismiss();
+      }, { once: true });
+    }
+
+    // Safety cap so slow external resources never trap the preloader
+    window.setTimeout(finishPreloader, 2500);
+  }
+
+  /* =========================================================
      INIT
      ========================================================= */
+  initPreloader();
   buildHeroTable();
   setupTableDrag();
   updateHeroDisplay();

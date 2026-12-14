@@ -55,6 +55,139 @@ body {
   -webkit-font-smoothing: antialiased;
 }
 
+body.is-preloading {
+  overflow: hidden;
+}
+
+/* =========================================================
+   PRELOADER (1s Royal Indigo Intro)
+   ========================================================= */
+.site-preloader {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  display: grid;
+  place-items: center;
+  background: var(--hero-bg);
+  opacity: 1;
+  visibility: visible;
+  transition: opacity 0.32s cubic-bezier(0.22, 1, 0.36, 1), visibility 0.32s ease;
+}
+
+.site-preloader.is-done {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.preloader-inner {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 26px;
+  animation: preloaderEntrance 0.36s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.preloader-logo-ring {
+  position: relative;
+  width: clamp(138px, 24vw, 176px);
+  height: clamp(138px, 24vw, 176px);
+  border-radius: 50%;
+  padding: 12px;
+  background: #ffffff;
+  border: 3px solid rgba(250, 204, 21, 0.9);
+  box-shadow:
+    0 0 0 8px rgba(250, 204, 21, 0.1),
+    0 0 46px rgba(250, 204, 21, 0.28),
+    0 24px 60px rgba(5, 10, 30, 0.62);
+}
+
+.preloader-logo-ring::after {
+  content: '';
+  position: absolute;
+  inset: -12px;
+  border-radius: 50%;
+  border: 1.5px solid rgba(250, 204, 21, 0.38);
+  animation: preloaderHalo 1.1s ease-in-out infinite;
+  pointer-events: none;
+}
+
+.preloader-logo {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  border-radius: 50%;
+}
+
+.preloader-dots {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 11px;
+}
+
+.preloader-dot {
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  background: var(--yellow);
+  opacity: 0.28;
+  transform: scale(0.76);
+  animation: preloaderDotSeq 0.84s ease-in-out infinite;
+}
+
+.preloader-dot:nth-child(1) { animation-delay: 0s; }
+.preloader-dot:nth-child(2) { animation-delay: 0.16s; }
+.preloader-dot:nth-child(3) { animation-delay: 0.32s; }
+
+@keyframes preloaderEntrance {
+  from {
+    opacity: 0;
+    transform: scale(0.92);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes preloaderHalo {
+  0%, 100% {
+    transform: scale(0.98);
+    opacity: 0.35;
+  }
+  50% {
+    transform: scale(1.06);
+    opacity: 0.78;
+  }
+}
+
+@keyframes preloaderDotSeq {
+  0%, 70%, 100% {
+    opacity: 0.28;
+    transform: scale(0.76) translateY(0);
+    box-shadow: none;
+  }
+  35% {
+    opacity: 1;
+    transform: scale(1.22) translateY(-5px);
+    box-shadow: 0 0 14px rgba(250, 204, 21, 0.85);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .preloader-inner,
+  .preloader-logo-ring::after,
+  .preloader-dot {
+    animation: none;
+  }
+  .preloader-dot {
+    opacity: 0.85;
+    transform: none;
+  }
+}
+
 img {
   display: block;
   max-width: 100%;
@@ -795,9 +928,9 @@ button {
 
 .dish-mandala-ring {
   position: absolute;
-  inset: -28%;
-  width: 156%;
-  height: 156%;
+  inset: -29.5%;
+  width: 159%;
+  height: 159%;
   max-width: none;
   object-fit: contain;
   pointer-events: none;
@@ -809,7 +942,7 @@ button {
 .table-dish-btn:hover .dish-mandala-ring,
 .table-dish-btn:focus-visible .dish-mandala-ring {
   opacity: 0.45;
-  transform: scale(1.01) rotate(0deg);
+  transform: scale(1.02) rotate(0deg);
   filter: brightness(0.96) saturate(0.92);
 }
 
@@ -833,20 +966,20 @@ button {
   border-radius: 50%;
   overflow: hidden;
   box-shadow: 0 16px 32px rgba(15, 23, 42, 0.38);
-  background: #f5efe6;
-  border: 2px solid rgba(255, 255, 255, 0.75);
+  background: transparent;
+  border: 1.5px solid rgba(212, 162, 58, 0.65);
   transition: box-shadow 0.35s ease, border-color 0.35s ease;
 }
 
 .table-dish-btn:hover .table-dish-plate {
-  border-color: rgba(253, 230, 138, 0.75);
+  border-color: rgba(245, 196, 66, 0.92);
   box-shadow:
     0 0 14px rgba(212, 162, 58, 0.32),
     0 20px 36px rgba(15, 23, 42, 0.4);
 }
 
 .table-dish-slot.is-active .table-dish-plate {
-  border-color: #fef08a;
+  border-color: #eab308;
   box-shadow:
     0 0 22px rgba(250, 204, 21, 0.65),
     0 22px 42px rgba(15, 23, 42, 0.48);
@@ -856,7 +989,7 @@ button {
   width: 100%;
   height: 100%;
   object-fit: cover;
-  transform: scale(1.26);
+  transform: scale(1.24);
 }
 
 .table-dish-btn:hover {
@@ -1092,14 +1225,14 @@ button {
   border-radius: 50%;
   overflow: hidden;
   box-shadow: 0 12px 24px rgba(32, 12, 6, 0.32);
-  border: 2px solid rgba(255, 255, 255, 0.78);
+  border: 1.5px solid rgba(212, 162, 58, 0.72);
 }
 
 .platter-plate-img-wrap img {
   width: 100%;
   height: 100%;
   object-fit: cover;
-  transform: scale(1.26);
+  transform: scale(1.24);
 }
 
 .platter-qty-badge {
@@ -1196,7 +1329,7 @@ button {
   width: 100%;
   height: 100%;
   object-fit: cover;
-  transform: scale(1.26);
+  transform: scale(1.24);
 }
 
 .dish-thumb-qty {
@@ -2596,7 +2729,7 @@ button {
   width: 100%;
   height: 100%;
   object-fit: cover;
-  transform: scale(1.26);
+  transform: scale(1.24);
 }
 
 .flying-ingredients {

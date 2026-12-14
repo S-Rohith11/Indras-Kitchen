@@ -6,19 +6,34 @@
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'" />
   <title>Indra's Kitchen — Suryapet Cloud Kitchen | Biryanis, Bagara, Meals & Tiffins</title>
   <meta name="description" content="Indra's Kitchen in Suryapet (508213) — Homestyle Telangana Dum Biryani, Chicken Fry Biryani, Bagara Rice, Rice Meals, Idly & Dosa. Open 12:30 PM–3:00 PM & 7:00 PM–9:30 PM. Order via Swiggy, Zomato, or WhatsApp." />
-  <link rel="icon" type="image/png" href="assets/images/logo.png" />
-  <link rel="apple-touch-icon" href="assets/images/logo.png" />
+  <link rel="icon" type="image/webp" href="assets/images/logo.webp" />
+  <link rel="apple-touch-icon" href="assets/images/logo.webp" />
+  <link rel="preload" as="image" href="assets/images/logo.webp" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Anton&family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,700;1,9..40,400&family=Syne:wght@700;800&display=swap" rel="stylesheet" referrerpolicy="no-referrer" />
   <link rel="stylesheet" href="styles.css" />
 </head>
-<body>
+<body class="is-preloading">
+  <!-- 1s Royal Indigo Preloader -->
+  <div class="site-preloader" id="sitePreloader" role="status" aria-live="polite" aria-label="Loading Indra's Kitchen">
+    <div class="preloader-inner">
+      <div class="preloader-logo-ring">
+        <img src="assets/images/logo.webp" alt="Indra's Kitchen Logo" class="preloader-logo" fetchpriority="high" decoding="async" />
+      </div>
+      <div class="preloader-dots" aria-hidden="true">
+        <span class="preloader-dot"></span>
+        <span class="preloader-dot"></span>
+        <span class="preloader-dot"></span>
+      </div>
+    </div>
+  </div>
+
   <!-- Floating Royal Indigo & Gold Pill Navbar -->
   <header class="site-header" id="siteHeader">
     <nav class="nav-pill" aria-label="Primary Navigation">
       <a href="#hero" class="nav-brand" aria-label="Indra's Kitchen Home">
-        <img src="assets/images/logo.png" alt="Indra's Kitchen Logo" class="nav-logo" />
+        <img src="assets/images/logo.webp" alt="Indra's Kitchen Logo" class="nav-logo" decoding="async" />
         <span class="nav-brand-text">
           <strong>INDRA'S KITCHEN</strong>
           <small>SURYAPET · 508213</small>
@@ -158,7 +173,7 @@
     <!-- SECTION 2: THE KITCHEN & COMBOS -->
     <section class="kitchen-section" id="combos">
       <div class="kitchen-hero">
-        <img src="assets/images/brass-feast.png" alt="Indra's Kitchen South Indian Brass Platter Feast" class="kitchen-bg-img" />
+        <img src="assets/images/brass-feast.webp" alt="Indra's Kitchen South Indian Brass Platter Feast" class="kitchen-bg-img" loading="lazy" decoding="async" />
         <div class="kitchen-scrim"></div>
         <div class="kitchen-hero-content">
           <div class="hero-eyebrow">
@@ -403,7 +418,7 @@
   <footer class="site-footer">
     <div class="section-shell footer-inner">
       <div class="footer-brand">
-        <img src="assets/images/logo.png" alt="Indra's Kitchen" class="footer-logo" />
+        <img src="assets/images/logo.webp" alt="Indra's Kitchen" class="footer-logo" loading="lazy" decoding="async" />
         <div class="footer-info-lines">
           <strong>INDRA'S KITCHEN · SURYAPET</strong>
           <p>Available: 12:30 PM – 3:00 PM &amp; 7:00 PM – 9:30PM</p>
@@ -441,7 +456,7 @@
       <div class="dish-modal-visual">
         <div class="flying-ingredients" id="modalIngredients"></div>
         <div class="modal-plate-wrap">
-          <img src="" alt="" id="modalDishImg" class="modal-plate-img" />
+          <img src="" alt="" id="modalDishImg" class="modal-plate-img" decoding="async" />
         </div>
       </div>
       <div class="dish-modal-body">
@@ -480,7 +495,7 @@
   <div class="modal-backdrop" id="printedModal" role="dialog" aria-modal="true" aria-label="Indra's Kitchen Everyday Menu Image" hidden>
     <div class="printed-modal-card">
       <button type="button" class="modal-close" id="printedModalClose" aria-label="Close printed menu">×</button>
-      <img src="assets/images/everyday-menu.png" alt="Indra's Kitchen Everyday Menu Full View" />
+      <img src="assets/images/everyday-menu.webp" alt="Indra's Kitchen Everyday Menu Full View" loading="lazy" decoding="async" />
     </div>
   </div>
 
