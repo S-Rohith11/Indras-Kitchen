@@ -444,6 +444,12 @@ button {
   padding: 10px 14px;
   border-radius: 12px;
   background: rgba(255, 255, 255, 0.06);
+  transition: background 0.2s ease, color 0.2s ease;
+}
+
+.mobile-link.active {
+  background: var(--yellow);
+  color: var(--ink);
 }
 
 /* =========================================================
@@ -1988,6 +1994,7 @@ button {
 .menu-book-section {
   background: #fff;
   padding: 86px 0 92px;
+  overflow-x: clip;
 }
 
 .book-header {
@@ -2042,6 +2049,7 @@ button {
 }
 
 .book-3d {
+  position: relative;
   display: grid;
   grid-template-columns: 1fr 1fr;
   min-height: 440px;
@@ -2050,6 +2058,23 @@ button {
   box-shadow: 0 28px 66px rgba(42, 16, 10, 0.22);
   border: 1px solid #e0cfba;
   background: #f8f0df;
+  touch-action: pan-y;
+  user-select: none;
+  -webkit-user-select: none;
+  transform-style: preserve-3d;
+  transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.28s ease;
+}
+
+.book-3d.is-swiping {
+  transition: none;
+}
+
+.book-3d.is-swipe-in-next {
+  animation: bookSwipeInNext 0.42s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.book-3d.is-swipe-in-prev {
+  animation: bookSwipeInPrev 0.42s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
 .book-3d.is-cover {
@@ -2071,6 +2096,7 @@ button {
   border: 6px solid rgba(246, 195, 36, 0.35);
   border-radius: 14px;
   min-height: 440px;
+  cursor: pointer;
 }
 
 .book-cover-logo {
@@ -2103,12 +2129,15 @@ button {
 }
 
 .book-page-left {
+  position: relative;
   padding: 28px;
   background: linear-gradient(90deg, #f3e7d1 0%, #f9f1e2 92%, #e6d5ba 100%);
   border-right: 1px solid #dccab0;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
+  cursor: pointer;
+  transition: filter 0.2s ease;
 }
 
 .book-photo-box {
@@ -2152,10 +2181,23 @@ button {
   font-size: 0.72rem;
   color: var(--muted);
   letter-spacing: 0.16em;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
 }
 
 .book-page-num--right {
-  text-align: right;
+  justify-content: space-between;
+}
+
+.book-turn-hint {
+  font-size: 0.66rem;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  color: var(--crimson);
+  opacity: 0.72;
+  transition: opacity 0.2s ease, transform 0.2s ease;
 }
 
 .book-cover-sub {
@@ -2165,10 +2207,205 @@ button {
 }
 
 .book-page-right {
+  position: relative;
   padding: 28px 30px;
   background: linear-gradient(270deg, #f3e7d1 0%, #fbf4e6 92%, #e6d5ba 100%);
   display: flex;
   flex-direction: column;
+  cursor: pointer;
+  transition: filter 0.2s ease;
+}
+
+@media (hover: hover) {
+  .book-page-left:hover,
+  .book-page-right:hover {
+    filter: brightness(1.015);
+  }
+  .book-page-left:hover .book-turn-hint {
+    opacity: 1;
+    transform: translateX(-2px);
+  }
+  .book-page-right:hover .book-turn-hint {
+    opacity: 1;
+    transform: translateX(2px);
+  }
+}
+
+/* 3D Desktop Page-Flip & Mobile Swipe Page-Turn Layers */
+.book-flip-stage {
+  position: absolute;
+  z-index: 8;
+  pointer-events: none;
+  perspective: 1800px;
+  border-radius: 16px;
+}
+
+.book-flip-under {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 50%;
+  overflow: hidden;
+}
+
+.book-flip-under.is-left {
+  left: 0;
+  border-radius: 16px 0 0 16px;
+}
+
+.book-flip-under.is-right {
+  left: 50%;
+  border-radius: 0 16px 16px 0;
+}
+
+.book-flip-under > .book-page-left,
+.book-flip-under > .book-page-right,
+.book-flip-face > .book-page-left,
+.book-flip-face > .book-page-right {
+  height: 100%;
+  width: 100%;
+}
+
+.book-flip-leaf {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 50%;
+  transform-style: preserve-3d;
+}
+
+.book-flip-leaf.is-next {
+  left: 50%;
+  transform-origin: left center;
+  animation: bookLeafTurnNext 0.52s cubic-bezier(0.24, 0.84, 0.36, 1) forwards;
+}
+
+.book-flip-leaf.is-prev {
+  left: 0;
+  transform-origin: right center;
+  animation: bookLeafTurnPrev 0.52s cubic-bezier(0.24, 0.84, 0.36, 1) forwards;
+}
+
+.book-flip-face {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  box-shadow: 0 12px 32px rgba(24, 10, 6, 0.22);
+}
+
+.book-flip-leaf.is-next .book-flip-face.is-front {
+  border-radius: 0 16px 16px 0;
+}
+
+.book-flip-leaf.is-next .book-flip-face.is-back {
+  transform: rotateY(180deg);
+  border-radius: 16px 0 0 16px;
+}
+
+.book-flip-leaf.is-prev .book-flip-face.is-front {
+  border-radius: 16px 0 0 16px;
+}
+
+.book-flip-leaf.is-prev .book-flip-face.is-back {
+  transform: rotateY(-180deg);
+  border-radius: 0 16px 16px 0;
+}
+
+.book-swipe-outgoing {
+  position: absolute;
+  z-index: 8;
+  pointer-events: none;
+  margin: 0 !important;
+  max-width: none !important;
+  transform-style: preserve-3d;
+  box-shadow: 0 24px 56px rgba(24, 10, 6, 0.28);
+}
+
+.book-swipe-outgoing.is-swipe-out-next {
+  transform-origin: left center;
+  animation: bookSwipeOutNext 0.42s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.book-swipe-outgoing.is-swipe-out-prev {
+  transform-origin: right center;
+  animation: bookSwipeOutPrev 0.42s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+@keyframes bookLeafTurnNext {
+  0% {
+    transform: rotateY(0deg);
+  }
+  100% {
+    transform: rotateY(-180deg);
+  }
+}
+
+@keyframes bookLeafTurnPrev {
+  0% {
+    transform: rotateY(0deg);
+  }
+  100% {
+    transform: rotateY(180deg);
+  }
+}
+
+@keyframes bookSwipeOutNext {
+  0% {
+    opacity: 1;
+    transform: translateX(var(--swipe-start-x, 0px)) rotateY(var(--swipe-start-tilt, 0deg)) scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: translateX(-108%) rotateY(-22deg) scale(0.95);
+  }
+}
+
+@keyframes bookSwipeOutPrev {
+  0% {
+    opacity: 1;
+    transform: translateX(var(--swipe-start-x, 0px)) rotateY(var(--swipe-start-tilt, 0deg)) scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: translateX(108%) rotateY(22deg) scale(0.95);
+  }
+}
+
+@keyframes bookSwipeInNext {
+  0% {
+    opacity: 0.35;
+    transform: translateX(26%) rotateY(12deg) scale(0.97);
+  }
+  100% {
+    opacity: 1;
+    transform: translateX(0) rotateY(0deg) scale(1);
+  }
+}
+
+@keyframes bookSwipeInPrev {
+  0% {
+    opacity: 0.35;
+    transform: translateX(-26%) rotateY(-12deg) scale(0.97);
+  }
+  100% {
+    opacity: 1;
+    transform: translateX(0) rotateY(0deg) scale(1);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .book-3d,
+  .book-3d.is-swipe-in-next,
+  .book-3d.is-swipe-in-prev,
+  .book-flip-leaf.is-next,
+  .book-flip-leaf.is-prev,
+  .book-swipe-outgoing.is-swipe-out-next,
+  .book-swipe-outgoing.is-swipe-out-prev {
+    animation: none !important;
+    transition: none !important;
+  }
 }
 
 .book-right-head {

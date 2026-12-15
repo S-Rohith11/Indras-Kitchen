@@ -37,6 +37,7 @@
 
   // DOM refs
   const navLinks = Array.from(document.querySelectorAll('.nav-link'));
+  const mobileLinks = Array.from(document.querySelectorAll('.mobile-link'));
   const navBurger = document.getElementById('navBurger');
   const mobileDrawer = document.getElementById('mobileDrawer');
 
@@ -91,6 +92,7 @@
   const ticketRedirectStack = document.getElementById('ticketRedirectStack');
 
   const combosGrid = document.getElementById('combosGrid');
+  const bookWrapper = document.getElementById('bookWrapper');
   const book3d = document.getElementById('book3d');
   const bookChips = document.getElementById('bookChips');
   const bookPrevBtn = document.getElementById('bookPrevBtn');
@@ -734,6 +736,7 @@
       );
       saveBtn.addEventListener('click', () => {
         addComboToCart(combo.id, 1);
+        lockNavScroll('build-order');
         document.getElementById('build-order').scrollIntoView({ behavior: 'smooth' });
       });
       combosGrid.appendChild(card);
@@ -743,6 +746,248 @@
   /* =========================================================
      MENU BOOK
      ========================================================= */
+  const TOTAL_BOOK_STATES = DATA.bookSpreads.length + 1;
+  let activeBookAnimCleanup = null;
+  let suppressBookClickUntil = 0;
+
+  function isBookClickSuppressed() {
+    return Date.now() < suppressBookClickUntil;
+  }
+
+  function cloneCleanBookNode(node) {
+    if (!node) return null;
+    const copy = node.cloneNode(true);
+    if (copy.removeAttribute) copy.removeAttribute('id');
+    copy.querySelectorAll('[id]').forEach((child) => child.removeAttribute('id'));
+    return copy;
+  }
+
+  function cleanupBookTurnAnim() {
+    if (activeBookAnimCleanup) {
+      activeBookAnimCleanup();
+      activeBookAnimCleanup = null;
+    }
+  }
+
+  function prefersReducedMotion() {
+    return Boolean(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+  }
+
+  function goToBookSpread(targetIdx, direction, swipeOpts = {}) {
+    const nextIdx = wrapIndex(targetIdx, TOTAL_BOOK_STATES);
+    const prevIdx = state.bookSpreadIndex;
+    if (nextIdx === prevIdx) return;
+
+    const dir = direction || (nextIdx > prevIdx ? 'next' : 'prev');
+    cleanupBookTurnAnim();
+
+    if (prefersReducedMotion() || !bookWrapper || !book3d) {
+      state.bookSpreadIndex = nextIdx;
+      renderMenuBook();
+      return;
+    }
+
+    const rect = {
+      left: book3d.offsetLeft,
+      top: book3d.offsetTop,
+      width: book3d.offsetWidth,
+      height: book3d.offsetHeight
+    };
+
+    const useDesktopLeafFlip =
+      prevIdx > 0 &&
+      nextIdx > 0 &&
+      window.innerWidth > 900 &&
+      !swipeOpts.forceSwipe;
+
+    if (useDesktopLeafFlip) {
+      const oldLeft = cloneCleanBookNode(book3d.querySelector('.book-page-left'));
+      const oldRight = cloneCleanBookNode(book3d.querySelector('.book-page-right'));
+
+      state.bookSpreadIndex = nextIdx;
+      renderMenuBook();
+
+      const newLeft = cloneCleanBookNode(book3d.querySelector('.book-page-left'));
+      const newRight = cloneCleanBookNode(book3d.querySelector('.book-page-right'));
+
+      if (oldLeft && oldRight && newLeft && newRight) {
+        const stage = el('div', { className: 'book-flip-stage', 'aria-hidden': 'true' });
+        stage.style.left = `${rect.left}px`;
+        stage.style.top = `${rect.top}px`;
+        stage.style.width = `${rect.width}px`;
+        stage.style.height = `${rect.height}px`;
+
+        const under = el(
+          'div',
+          { className: `book-flip-under ${dir === 'next' ? 'is-left' : 'is-right'}` },
+          dir === 'next' ? oldLeft : oldRight
+        );
+
+        const leaf = el(
+          'div',
+          { className: `book-flip-leaf ${dir === 'next' ? 'is-next' : 'is-prev'}` },
+          el('div', { className: 'book-flip-face is-front' }, dir === 'next' ? oldRight : oldLeft),
+          el('div', { className: 'book-flip-face is-back' }, dir === 'next' ? newLeft : newRight)
+        );
+
+        stage.append(under, leaf);
+        bookWrapper.appendChild(stage);
+
+        let done = false;
+        const cleanup = () => {
+          if (done) return;
+          done = true;
+          stage.remove();
+          window.clearTimeout(timer);
+          if (activeBookAnimCleanup === cleanup) activeBookAnimCleanup = null;
+        };
+        const timer = window.setTimeout(cleanup, 560);
+        leaf.addEventListener('animationend', cleanup, { once: true });
+        activeBookAnimCleanup = cleanup;
+        return;
+      }
+    }
+
+    // Mobile swipe / cover page-turn effect
+    const outgoing = cloneCleanBookNode(book3d);
+    if (outgoing) {
+      outgoing.classList.remove('is-swiping', 'is-swipe-in-next', 'is-swipe-in-prev');
+      outgoing.classList.add('book-swipe-outgoing', dir === 'next' ? 'is-swipe-out-next' : 'is-swipe-out-prev');
+      outgoing.setAttribute('aria-hidden', 'true');
+      outgoing.style.left = `${rect.left}px`;
+      outgoing.style.top = `${rect.top}px`;
+      outgoing.style.width = `${rect.width}px`;
+      outgoing.style.height = `${rect.height}px`;
+      outgoing.style.transform = '';
+      outgoing.style.opacity = '';
+      outgoing.style.setProperty('--swipe-start-x', `${swipeOpts.startX || 0}px`);
+      outgoing.style.setProperty('--swipe-start-tilt', `${swipeOpts.startTilt || 0}deg`);
+    }
+
+    state.bookSpreadIndex = nextIdx;
+    renderMenuBook();
+
+    const inClass = dir === 'next' ? 'is-swipe-in-next' : 'is-swipe-in-prev';
+    book3d.classList.add(inClass);
+    if (outgoing) {
+      bookWrapper.appendChild(outgoing);
+    }
+
+    let done = false;
+    const cleanup = () => {
+      if (done) return;
+      done = true;
+      book3d.classList.remove('is-swipe-in-next', 'is-swipe-in-prev');
+      if (outgoing) outgoing.remove();
+      window.clearTimeout(timer);
+      if (activeBookAnimCleanup === cleanup) activeBookAnimCleanup = null;
+    };
+    const timer = window.setTimeout(cleanup, 460);
+    book3d.addEventListener('animationend', cleanup, { once: true });
+    activeBookAnimCleanup = cleanup;
+  }
+
+  function turnBookPage(direction, swipeOpts) {
+    const step = direction === 'prev' ? -1 : 1;
+    goToBookSpread(state.bookSpreadIndex + step, direction, swipeOpts);
+  }
+
+  function setupBookSwipe() {
+    if (!bookWrapper || !book3d) return;
+
+    let activePointerId = null;
+    let startX = 0;
+    let startY = 0;
+    let startTime = 0;
+    let axisLocked = null;
+    let currentDx = 0;
+    let visualX = 0;
+    let tiltDeg = 0;
+
+    function resetDragVisual() {
+      book3d.classList.remove('is-swiping');
+      book3d.style.transform = '';
+      book3d.style.opacity = '';
+    }
+
+    bookWrapper.addEventListener('pointerdown', (ev) => {
+      const canSwipe = ev.pointerType !== 'mouse' || window.innerWidth <= 900;
+      if (!canSwipe) return;
+      if (ev.button !== 0 && ev.pointerType === 'mouse') return;
+
+      activePointerId = ev.pointerId;
+      startX = ev.clientX;
+      startY = ev.clientY;
+      startTime = Date.now();
+      axisLocked = null;
+      currentDx = 0;
+      visualX = 0;
+      tiltDeg = 0;
+    });
+
+    bookWrapper.addEventListener('pointermove', (ev) => {
+      if (activePointerId !== ev.pointerId) return;
+      const dx = ev.clientX - startX;
+      const dy = ev.clientY - startY;
+
+      if (!axisLocked) {
+        if (Math.abs(dx) < 8 && Math.abs(dy) < 8) return;
+        if (Math.abs(dy) > Math.abs(dx)) {
+          axisLocked = 'y';
+          activePointerId = null;
+          return;
+        }
+        axisLocked = 'x';
+        book3d.classList.add('is-swiping');
+        try {
+          bookWrapper.setPointerCapture(ev.pointerId);
+        } catch (_) {
+          // Ignore if pointer capture is unsupported
+        }
+      }
+
+      if (axisLocked === 'x') {
+        currentDx = dx;
+        visualX = Math.max(-180, Math.min(180, dx * 0.65));
+        tiltDeg = Math.max(-14, Math.min(14, -dx / 16));
+        const opacity = Math.max(0.72, 1 - Math.abs(dx) / 520);
+        book3d.style.transform = `translateX(${visualX}px) rotateY(${tiltDeg}deg)`;
+        book3d.style.opacity = String(opacity);
+      }
+    });
+
+    function finishSwipe(ev, cancelled) {
+      if (activePointerId !== ev.pointerId) return;
+      const wasHorizontal = axisLocked === 'x';
+      const dx = currentDx;
+      const elapsed = Math.max(1, Date.now() - startTime);
+      const velocity = Math.abs(dx) / elapsed;
+      const releaseX = visualX;
+      const releaseTilt = tiltDeg;
+
+      activePointerId = null;
+      axisLocked = null;
+      currentDx = 0;
+
+      if (!wasHorizontal) return;
+
+      suppressBookClickUntil = Date.now() + 350;
+      resetDragVisual();
+
+      if (!cancelled && (Math.abs(dx) >= 42 || (Math.abs(dx) >= 20 && velocity > 0.35))) {
+        const dir = dx < 0 ? 'next' : 'prev';
+        turnBookPage(dir, {
+          forceSwipe: true,
+          startX: releaseX,
+          startTilt: releaseTilt
+        });
+      }
+    }
+
+    bookWrapper.addEventListener('pointerup', (ev) => finishSwipe(ev, false));
+    bookWrapper.addEventListener('pointercancel', (ev) => finishSwipe(ev, true));
+  }
+
   function renderMenuBook() {
     const idx = state.bookSpreadIndex;
     book3d.classList.toggle('is-cover', idx === 0);
@@ -751,7 +996,7 @@
       const openBtn = el('button', { type: 'button', className: 'book-cover-open-btn', id: 'openBookCoverBtn', text: 'OPEN THE MENU →' });
       const coverFace = el(
         'div',
-        { className: 'book-cover-face' },
+        { className: 'book-cover-face', title: 'Click or swipe to open the menu book' },
         el('img', { src: 'assets/images/logo.webp', alt: "Indra's Kitchen Emblem", className: 'book-cover-logo', loading: 'lazy', decoding: 'async' }),
         el(
           'div',
@@ -763,9 +1008,9 @@
         openBtn
       );
       book3d.replaceChildren(coverFace);
-      openBtn.addEventListener('click', () => {
-        state.bookSpreadIndex = 1;
-        renderMenuBook();
+      coverFace.addEventListener('click', () => {
+        if (isBookClickSuppressed()) return;
+        turnBookPage('next');
       });
     } else {
       const spread = DATA.bookSpreads[idx - 1];
@@ -796,7 +1041,7 @@
 
       const leftPage = el(
         'div',
-        { className: 'book-page-left' },
+        { className: 'book-page-left', title: 'Click left page for previous spread' },
         el(
           'div',
           {},
@@ -805,12 +1050,17 @@
           el('h3', { className: 'book-left-title', text: spread.title }),
           el('p', { className: 'book-left-desc', text: spread.subtitle })
         ),
-        el('div', { className: 'book-page-num', text: `${pageLeftNum} · INDRA'S KITCHEN SURYAPET` })
+        el(
+          'div',
+          { className: 'book-page-num' },
+          el('span', { className: 'book-turn-hint', 'aria-hidden': 'true', text: '‹ PREV' }),
+          el('span', { text: `${pageLeftNum} · INDRA'S KITCHEN SURYAPET` })
+        )
       );
 
       const rightPage = el(
         'div',
-        { className: 'book-page-right' },
+        { className: 'book-page-right', title: 'Click right page for next spread' },
         el(
           'div',
           { className: 'book-right-head' },
@@ -818,8 +1068,25 @@
           el('span', { className: 'book-stamp', text: 'SURYAPET' })
         ),
         container,
-        el('div', { className: 'book-page-num book-page-num--right', text: pageRightNum })
+        el(
+          'div',
+          { className: 'book-page-num book-page-num--right' },
+          el('span', { text: pageRightNum }),
+          el('span', { className: 'book-turn-hint', 'aria-hidden': 'true', text: 'NEXT ›' })
+        )
       );
+
+      leftPage.addEventListener('click', (e) => {
+        if (isBookClickSuppressed()) return;
+        if (e.target.closest('button, a, input, select, textarea')) return;
+        turnBookPage('prev');
+      });
+
+      rightPage.addEventListener('click', (e) => {
+        if (isBookClickSuppressed()) return;
+        if (e.target.closest('button, a, input, select, textarea')) return;
+        turnBookPage('next');
+      });
 
       book3d.replaceChildren(leftPage, rightPage);
     }
@@ -833,8 +1100,8 @@
       chip.className = `book-chip ${state.bookSpreadIndex === chipIdx ? 'active' : ''}`;
       chip.textContent = label;
       chip.addEventListener('click', () => {
-        state.bookSpreadIndex = chipIdx;
-        renderMenuBook();
+        const dir = chipIdx >= state.bookSpreadIndex ? 'next' : 'prev';
+        goToBookSpread(chipIdx, dir);
       });
       bookChips.appendChild(chip);
     });
@@ -884,6 +1151,122 @@
   }
 
   /* =========================================================
+     NAVBAR SCROLL-SPY
+     ========================================================= */
+  const NAV_SECTION_IDS = ['hero', 'combos', 'menu-book', 'build-order'];
+  let activeNavId = 'hero';
+  let navScrollLockId = null;
+  let navScrollLockTimer = null;
+  let navSpyRaf = 0;
+
+  function setActiveNav(sectionId) {
+    if (!sectionId) return;
+    activeNavId = sectionId;
+    navLinks.forEach((link) => {
+      const isMatch = link.dataset.nav === sectionId;
+      link.classList.toggle('active', isMatch);
+      if (isMatch) {
+        link.setAttribute('aria-current', 'location');
+      } else {
+        link.removeAttribute('aria-current');
+      }
+    });
+    mobileLinks.forEach((link) => {
+      const isMatch = link.getAttribute('href') === `#${sectionId}`;
+      link.classList.toggle('active', isMatch);
+      if (isMatch) {
+        link.setAttribute('aria-current', 'location');
+      } else {
+        link.removeAttribute('aria-current');
+      }
+    });
+  }
+
+  function clearNavScrollLock() {
+    navScrollLockId = null;
+    if (navScrollLockTimer) {
+      window.clearTimeout(navScrollLockTimer);
+      navScrollLockTimer = null;
+    }
+  }
+
+  function lockNavScroll(sectionId) {
+    if (!NAV_SECTION_IDS.includes(sectionId)) return;
+    setActiveNav(sectionId);
+    navScrollLockId = sectionId;
+    if (navScrollLockTimer) window.clearTimeout(navScrollLockTimer);
+    navScrollLockTimer = window.setTimeout(() => {
+      clearNavScrollLock();
+      updateActiveNavFromScroll();
+    }, 900);
+  }
+
+  function getActiveSectionId() {
+    const sections = NAV_SECTION_IDS
+      .map((id) => ({ id, el: document.getElementById(id) }))
+      .filter((entry) => entry.el);
+
+    if (sections.length === 0) return 'hero';
+    if (window.scrollY <= 30) return sections[0].id;
+
+    const docEl = document.documentElement;
+    if (window.innerHeight + window.scrollY >= docEl.scrollHeight - 24) {
+      return sections[sections.length - 1].id;
+    }
+
+    const triggerY = Math.min(220, Math.max(110, window.innerHeight * 0.34));
+    let current = sections[0].id;
+    for (const entry of sections) {
+      if (entry.el.getBoundingClientRect().top <= triggerY) {
+        current = entry.id;
+      }
+    }
+    return current;
+  }
+
+  function updateActiveNavFromScroll() {
+    if (navScrollLockId) return;
+    const nextId = getActiveSectionId();
+    if (nextId !== activeNavId) {
+      setActiveNav(nextId);
+    }
+  }
+
+  function scheduleNavSpy() {
+    if (navSpyRaf) return;
+    navSpyRaf = window.requestAnimationFrame(() => {
+      navSpyRaf = 0;
+      updateActiveNavFromScroll();
+    });
+  }
+
+  function setupNavScrollSpy() {
+    window.addEventListener('scroll', scheduleNavSpy, { passive: true });
+    window.addEventListener('resize', scheduleNavSpy, { passive: true });
+    window.addEventListener('load', updateActiveNavFromScroll, { once: true });
+
+    const unlockAndUpdate = () => {
+      if (!navScrollLockId) return;
+      clearNavScrollLock();
+      scheduleNavSpy();
+    };
+    window.addEventListener('wheel', unlockAndUpdate, { passive: true });
+    window.addEventListener('touchstart', unlockAndUpdate, { passive: true });
+    window.addEventListener('scrollend', unlockAndUpdate, { passive: true });
+
+    document.querySelectorAll('a[href^="#"]').forEach((anchor) => {
+      anchor.addEventListener('click', () => {
+        const targetId = (anchor.getAttribute('href') || '').slice(1);
+        if (NAV_SECTION_IDS.includes(targetId)) {
+          lockNavScroll(targetId);
+        }
+      });
+    });
+
+    updateActiveNavFromScroll();
+  }
+
+  /* =========================================================
      EVENT LISTENERS
      ========================================================= */
   function wireEvents() {
@@ -900,14 +1283,6 @@
       });
     });
 
-    // Active nav highlight on click
-    navLinks.forEach((link) => {
-      link.addEventListener('click', () => {
-        navLinks.forEach((l) => l.classList.remove('active'));
-        link.classList.add('active');
-      });
-    });
-
     // Toast controls
     toastResetSuryapet.addEventListener('click', resetToSuryapet);
     toastCloseBtn.addEventListener('click', hideRegionErrorToast);
@@ -918,6 +1293,7 @@
     heroViewBtn.addEventListener('click', () => openDishModal(dishes[state.heroIndex].id));
     heroAddBtn.addEventListener('click', () => {
       addDishToCart(dishes[state.heroIndex].id, 1);
+      lockNavScroll('build-order');
       document.getElementById('build-order').scrollIntoView({ behavior: 'smooth' });
     });
 
@@ -961,15 +1337,8 @@
     });
 
     // Book arrows
-    const totalBookStates = DATA.bookSpreads.length + 1;
-    bookPrevBtn.addEventListener('click', () => {
-      state.bookSpreadIndex = wrapIndex(state.bookSpreadIndex - 1, totalBookStates);
-      renderMenuBook();
-    });
-    bookNextBtn.addEventListener('click', () => {
-      state.bookSpreadIndex = wrapIndex(state.bookSpreadIndex + 1, totalBookStates);
-      renderMenuBook();
-    });
+    bookPrevBtn.addEventListener('click', () => turnBookPage('prev'));
+    bookNextBtn.addEventListener('click', () => turnBookPage('next'));
 
     // Dish modal actions
     dishModalClose.addEventListener('click', closeDishModal);
@@ -980,6 +1349,7 @@
       if (!state.modalDishId) return;
       addDishToCart(state.modalDishId, 1);
       closeDishModal();
+      lockNavScroll('build-order');
       document.getElementById('build-order').scrollIntoView({ behavior: 'smooth' });
     });
 
@@ -1073,6 +1443,8 @@
   renderOrderUI();
   renderCombos();
   renderMenuBook();
+  setupBookSwipe();
   syncRegionUI();
+  setupNavScrollSpy();
   wireEvents();
 })();
